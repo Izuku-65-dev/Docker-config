@@ -1,0 +1,50 @@
+# ============================================================
+# Core AI / LLM libraries
+# ============================================================
+
+# Anthropic Claude API — the main SDK for Claude models
+anthropic>=0.40.0
+
+# OpenAI SDK — useful if you need GPT or embeddings as well
+openai>=1.50.0
+
+# LangChain — orchestration layer for multi-step AI pipelines
+# (comment out if you don't need it — it adds build time)
+langchain>=0.3.0
+langchain-community>=0.3.0
+
+# ============================================================
+# Web / API framework
+# ============================================================
+
+# FastAPI — fast, modern Python web framework (great for AI APIs)
+fastapi>=0.115.0
+
+# Uvicorn — the web server that runs FastAPI
+uvicorn[standard]>=0.32.0
+
+# ============================================================
+# Data + utilities
+# ============================================================
+
+# Pydantic — data validation (FastAPI uses this internally too)
+pydantic>=2.9.0
+
+# Requests — simple HTTP calls
+requests>=2.32.0
+
+# Python-dotenv — loads your .env file into environment variables
+python-dotenv>=1.0.0
+
+# Redis client — connects to the Redis service in docker-compose
+redis>=5.2.0
+
+# ============================================================
+# Optional: uncomment as needed
+# ============================================================
+
+# numpy>=2.0.0          # Numerical arrays
+# pandas>=2.2.0         # DataFrames / tabular data
+# httpx>=0.28.0         # Async HTTP (needed for some AI SDKs)
+# tiktoken>=0.8.0       # Token counting for OpenAI models
+# sentence-transformers>=3.0.0  # Local embeddings (needs more RAM)

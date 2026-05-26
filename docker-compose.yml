@@ -1,0 +1,78 @@
+# ============================================================
+# AI Project Docker Compose Template
+# Reece Jollivet — macOS Apple Silicon (ARM64)
+# ============================================================
+# This file defines the services (containers) that run together.
+# Start everything with: docker compose up
+# Stop everything with:  docker compose down
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # app — your main Python service
+  # This is where your code lives and runs.
+  # ----------------------------------------------------------
+  app:
+    build:
+      context: .                      # Build from the Dockerfile in this folder
+      dockerfile: Dockerfile
+    container_name: ai_app
+    ports:
+      - "8000:8000"                   # Maps localhost:8000 → container:8000
+    volumes:
+      - ./app:/workspace/app          # Your code folder, live-reloaded into the container
+      - app_deps:/workspace/.venv     # Named volume for Python packages (faster on macOS)
+    env_file:
+      - .env                          # API keys and config — never hard-code these
+    environment:
+      - PYTHONUNBUFFERED=1            # Makes Python print logs immediately (no buffering)
+      - PYTHONDONTWRITEBYTECODE=1     # Skip .pyc files — not needed in containers
+    working_dir: /workspace
+    command: python app/main.py       # Default command — override per project
+    # "on-failure" is correct for a script-style entry point (exits with code 0 when done).
+    # When you replace main.py with a long-running server (e.g. uvicorn), change this
+    # back to "unless-stopped" so the server auto-restarts on crashes.
+    restart: on-failure
+    depends_on:
+      redis:
+        condition: service_healthy    # Wait for Redis to be healthy before starting
+    networks:
+      - ai_net
+
+  # ----------------------------------------------------------
+  # redis — a fast in-memory key/value store
+  # Useful for: caching LLM responses, queues, session state.
+  # ----------------------------------------------------------
+  redis:
+    image: redis:7-alpine             # Lightweight Redis image, works natively on ARM64
+    container_name: ai_redis
+    ports:
+      - "6379:6379"                   # Expose Redis to your Mac for inspection/debugging
+    volumes:
+      - redis_data:/data              # Persist Redis data across restarts
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - ai_net
+    restart: unless-stopped
+
+# ----------------------------------------------------------
+# networks — containers on the same network find each other
+# by service name, e.g. "redis" resolves inside the app container
+# ----------------------------------------------------------
+networks:
+  ai_net:
+    driver: bridge
+
+# ----------------------------------------------------------
+# volumes — named volumes are managed by Docker and stored
+# inside the Linux VM, making them much faster than bind mounts
+# on macOS for high-churn directories like .venv
+# ----------------------------------------------------------
+volumes:
+  app_deps:
+  redis_data:
